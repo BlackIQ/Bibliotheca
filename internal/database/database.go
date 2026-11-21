@@ -1,6 +1,8 @@
 package database
 
 import (
+	"errors"
+
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
@@ -13,11 +15,11 @@ func ConnectDB() (err error) {
 	connection, err := gorm.Open(dialector, &gorm.Config{})
 
 	if err != nil {
-		return err
+		return errors.New("[database.py] DB Connection:" + err.Error())
 	}
 
 	if err := Migration(connection); err != nil {
-		return err
+		return errors.New("[database.py] DB Migration:" + err.Error())
 	}
 
 	db = connection

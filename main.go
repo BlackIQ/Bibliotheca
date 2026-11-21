@@ -11,11 +11,11 @@ import (
 
 func init() {
 	if err := inits.InitDotenv(); err != nil {
-		log.Fatalf("INIT ERROR: %v\n", err)
+		log.Fatalf("[main.go] Init dotenv: %v\n", err)
 	}
 
 	if err := inits.InitDB(); err != nil {
-		log.Fatalf("INIT ERROR: %v\n", err)
+		log.Fatalf("[main.go] Init database: %v\n", err)
 	}
 }
 
