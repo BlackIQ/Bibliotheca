@@ -10,11 +10,21 @@ type Config struct {
 	Port         int
 	DatabasePath string
 	Secret       string
+	Environment  string
 }
 
 var config *Config
 
 func LoadConfig() (err error) {
+	// APP_ENV
+	environment := os.Getenv("APP_ENV")
+	if environment == "" {
+		environment = "development"
+	}
+	if environment != "development" && environment != "production" {
+		return errors.New("[config.py] Invalid APP_ENV")
+	}
+
 	// APP_PORT
 	APP_PORT := os.Getenv("APP_PORT")
 	if APP_PORT == "" {
@@ -47,10 +57,10 @@ func LoadConfig() (err error) {
 		Port:         port,
 		DatabasePath: databasePath,
 		Secret:       secret,
+		Environment:  environment,
 	}
 
 	return nil
-
 }
 
 func GetConfig() *Config {
