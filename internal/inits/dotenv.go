@@ -3,8 +3,9 @@ package inits
 import (
 	"errors"
 
-	"github.com/BlackIQ/Bibliotheca/internal/config"
 	"github.com/joho/godotenv"
+
+	"github.com/BlackIQ/Bibliotheca/internal/config"
 )
 
 func InitDotenv() (err error) {
