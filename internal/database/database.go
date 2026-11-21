@@ -5,12 +5,16 @@ import (
 
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
+
+	"github.com/BlackIQ/Bibliotheca/internal/config"
 )
 
 var db *gorm.DB
 
 func ConnectDB() (err error) {
-	dialector := sqlite.Open("Bibliotheca.db")
+	cfg := config.GetConfig()
+
+	dialector := sqlite.Open(cfg.DatabasePath)
 
 	connection, err := gorm.Open(dialector, &gorm.Config{})
 
