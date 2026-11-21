@@ -4,9 +4,20 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/BlackIQ/Bibliotheca/internal/inits"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
+
+func init() {
+	if err := inits.InitDotenv(); err != nil {
+		log.Fatalf("INIT ERROR: %v\n", err)
+	}
+
+	if err := inits.InitDB(); err != nil {
+		log.Fatalf("INIT ERROR: %v\n", err)
+	}
+}
 
 func main() {
 	router := gin.Default()
