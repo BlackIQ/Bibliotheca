@@ -1,9 +1,8 @@
 services:
   application:
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile
-    image: bibliotheca:test-0.0.4
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: Bibliotheca
     restart: always
     environment:
