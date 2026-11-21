@@ -9,7 +9,7 @@ import (
 
 func init() {
 	if err := inits.Initialize(); err != nil {
-		log.Fatalf("[main.go] Entry init: %v\n", err.Error())
+		log.Fatalf("[main.go] Entry init : %v\n", err.Error())
 	}
 }
 

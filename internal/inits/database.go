@@ -8,7 +8,7 @@ import (
 
 func InitDB() (err error) {
 	if err := database.ConnectDB(); err != nil {
-		return errors.New("[database.go] Connect database:" + err.Error())
+		return errors.New("[database.go] Connect database: " + err.Error())
 	}
 
 	return nil
