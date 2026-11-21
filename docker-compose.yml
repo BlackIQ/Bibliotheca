@@ -1,0 +1,18 @@
+services:
+  application:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: Bibliotheca
+    restart: always
+    environment:
+      APP_PORT: ${APP_PORT}
+      DATABASE_PATH: ${DATABASE_PATH}
+      SECRET: ${SECRET}
+    networks:
+      - bibliotheca
+    ports:
+      - 8080:8080
+
+networks:
+  bibliotheca:
