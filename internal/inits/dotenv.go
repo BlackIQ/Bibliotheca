@@ -2,6 +2,7 @@ package inits
 
 import (
 	"errors"
+	"os"
 
 	"github.com/joho/godotenv"
 
@@ -10,7 +11,9 @@ import (
 
 func InitDotenv() (err error) {
 	if err := godotenv.Load(); err != nil {
-		return errors.New("[dotenv.go] Load .env: " + err.Error())
+		if !errors.Is(err, os.ErrNotExist) {
+			return errors.New("[dotenv.go] Load Env: " + err.Error())
+		}
 	}
 
 	if err := config.LoadConfig(); err != nil {
