@@ -5,6 +5,6 @@ import (
 )
 
 type BookAuthor struct {
-	BookID   uuid.UUID `gorm:"type:uuid; primaryKey"  json:"bookId"`
-	AuthorID uuid.UUID `gorm:"type:uuid; primaryKey"  json:"authorId"`
+	BookID   uuid.UUID `gorm:"type:uuid; primaryKey"`
+	AuthorID uuid.UUID `gorm:"type:uuid; primaryKey"`
 }
