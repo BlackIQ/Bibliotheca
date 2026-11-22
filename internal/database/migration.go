@@ -34,20 +34,20 @@ func Migration(database *gorm.DB) (err error) {
 		return errors.New("[migration.py] Cannot migrate Book:" + err.Error())
 	}
 
+	// User
+	if err := database.AutoMigrate(&models.User{}); err != nil {
+		return errors.New("[migration.py] Cannot migrate User:" + err.Error())
+	}
+
 	// BookAuthor
-	// if err := database.AutoMigrate(&models.BookAuthor{}); err != nil {
-	// 	return err
-	// }
+	if err := database.AutoMigrate(&models.BookAuthor{}); err != nil {
+		return errors.New("[migration.py] Cannot migrate BookAuthor:" + err.Error())
+	}
 
 	// BookTranslator
-	// if err := database.AutoMigrate(&models.BookTranslator{}); err != nil {
-	// 	return err
-	// }
-
-	// BookPublisher
-	// if err := database.AutoMigrate(&models.BookPublisher{}); err != nil {
-	// 	return err
-	// }
+	if err := database.AutoMigrate(&models.BookTranslator{}); err != nil {
+		return errors.New("[migration.py] Cannot migrate BookTranslator:" + err.Error())
+	}
 
 	return nil
 }
