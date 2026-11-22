@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/BlackIQ/Bibliotheca/internal/models"
+	"github.com/BlackIQ/Bibliotheca/internal/schemas"
 )
 
 func Me(ctx *gin.Context) {
@@ -29,9 +30,16 @@ func Me(ctx *gin.Context) {
 		return
 	}
 
+	response := schemas.UserProfile{
+		ID:        user.ID,
+		Name:      user.Name,
+		Email:     user.Email,
+		CreatedAt: user.CreatedAt,
+		UpdatedAt: user.UpdatedAt,
+	}
+
 	ctx.JSON(
 		http.StatusOK,
-		user,
+		response,
 	)
-
 }
