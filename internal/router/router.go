@@ -31,7 +31,7 @@ func SetupRouter() *gin.Engine {
 	// User //
 	userGroup := apiGroup.Group("/users") // Base path  /api/users
 	userGroup.Use(middlewares.AuthMiddleware())
-	userGroup.POST("/me", handler.Me) // GET        /api/users/me
+	userGroup.GET("/me", handler.Me) // GET        /api/users/me
 
 	// API-Books //
 	bookGroup := apiGroup.Group("/books") // Base path: /api/books
