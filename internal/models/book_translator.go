@@ -1,7 +1,10 @@
 package models
 
-import "gorm.io/gorm"
+import (
+	"github.com/google/uuid"
+)
 
 type BookTranslator struct {
-	gorm.Model
+	BookID       uuid.UUID `gorm:"type:uuid; primaryKey"  json:"bookId"`
+	TranslatorID uuid.UUID `gorm:"type:uuid; primaryKey"  json:"translatorId"`
 }
