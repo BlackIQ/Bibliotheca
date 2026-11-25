@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/BlackIQ/Bibliotheca/internal/config"
+	"github.com/BlackIQ/Bibliotheca/internal/database"
 	"github.com/BlackIQ/Bibliotheca/internal/inits"
 	"github.com/BlackIQ/Bibliotheca/internal/router"
 )
@@ -25,7 +26,9 @@ func main() {
 		gin.SetMode(gin.DebugMode)
 	}
 
-	router := router.SetupRouter()
+	db := database.GetDB()
+
+	router := router.SetupRouter(db)
 
 	if err := router.Run("0.0.0.0:8080"); err != nil {
 		log.Fatalf("Error running the app: %v\n", err.Error())
