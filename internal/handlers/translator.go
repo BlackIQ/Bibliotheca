@@ -8,19 +8,24 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/BlackIQ/Bibliotheca/internal/database"
-	"github.com/BlackIQ/Bibliotheca/internal/models"
 	"github.com/BlackIQ/Bibliotheca/internal/schemas"
+	"github.com/BlackIQ/Bibliotheca/internal/services"
 )
 
-func AllTranslators(ctx *gin.Context) {
-	var translators []models.Translator
+type TranslatorHandler struct {
+	Service *services.TranslatorService
+}
 
-	db := database.GetDB()
+func NewTranslatorHandler(service *services.TranslatorService) *TranslatorHandler {
+	return &TranslatorHandler{
+		Service: service,
+	}
+}
 
-	result := db.Find(&translators)
+func (h *TranslatorHandler) All(ctx *gin.Context) {
+	translators, err := h.Service.GetAll()
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -28,14 +33,11 @@ func AllTranslators(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(
-		http.StatusOK,
-		translators,
-	)
+	ctx.JSON(http.StatusOK, translators)
 }
 
-func OneTranslator(ctx *gin.Context) {
-	translatorId, err := uuid.Parse(ctx.Param("id"))
+func (h *TranslatorHandler) One(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -45,13 +47,9 @@ func OneTranslator(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	translator, err := h.Service.GetByID(id)
 
-	var translator models.Translator
-
-	result := db.Where("id = ?", translatorId).First(&translator)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Translator not found"},
@@ -59,7 +57,7 @@ func OneTranslator(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -73,7 +71,7 @@ func OneTranslator(ctx *gin.Context) {
 	)
 }
 
-func CreateTranslator(ctx *gin.Context) {
+func (h *TranslatorHandler) Create(ctx *gin.Context) {
 	var translatorData schemas.CreateTranslatorRequest
 
 	if err := ctx.ShouldBindBodyWithJSON(&translatorData); err != nil {
@@ -84,18 +82,9 @@ func CreateTranslator(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	newTranslator, err := h.Service.Create(&translatorData)
 
-	newTranslator := models.Translator{
-		ID:        uuid.New(),
-		FirstName: translatorData.FirstName,
-		LastName:  translatorData.LastName,
-		CountryID: translatorData.CountryID,
-	}
-
-	result := db.Create(&newTranslator)
-
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -109,8 +98,8 @@ func CreateTranslator(ctx *gin.Context) {
 	)
 }
 
-func UpdateTranslator(ctx *gin.Context) {
-	translatorId, err := uuid.Parse(ctx.Param("id"))
+func (h *TranslatorHandler) Update(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -130,13 +119,9 @@ func UpdateTranslator(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	updatedTranslator, err := h.Service.Update(id, &translatorData)
 
-	var translator models.Translator
-
-	result := db.Where("id = ?", translatorId).First(&translator)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Translator not found"},
@@ -144,29 +129,7 @@ func UpdateTranslator(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
-		ctx.AbortWithStatusJSON(
-			http.StatusInternalServerError,
-			gin.H{"message": "Database error"},
-		)
-		return
-	}
-
-	updates := map[string]any{}
-
-	if translatorData.FirstName != nil {
-		updates["FirstName"] = translatorData.FirstName
-	}
-	if translatorData.LastName != nil {
-		updates["LastName"] = translatorData.LastName
-	}
-	if translatorData.CountryID != nil {
-		updates["CountryID"] = translatorData.CountryID
-	}
-
-	result = db.Model(&translator).Updates(updates)
-
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -176,12 +139,12 @@ func UpdateTranslator(ctx *gin.Context) {
 
 	ctx.JSON(
 		http.StatusOK,
-		translator,
+		updatedTranslator,
 	)
 }
 
-func DeleteTranslator(ctx *gin.Context) {
-	translatorId, err := uuid.Parse(ctx.Param("id"))
+func (h *TranslatorHandler) Delete(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -191,13 +154,9 @@ func DeleteTranslator(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	err = h.Service.Delete(id)
 
-	var translator models.Translator
-
-	result := db.Where("id = ?", translatorId).First(&translator)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Translator not found"},
@@ -205,20 +164,10 @@ func DeleteTranslator(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
-		)
-		return
-	}
-
-	result = db.Delete(&translator)
-
-	if result.RowsAffected == 0 {
-		ctx.AbortWithStatusJSON(
-			http.StatusNotFound,
-			gin.H{"message": "Translator not found"},
 		)
 		return
 	}
