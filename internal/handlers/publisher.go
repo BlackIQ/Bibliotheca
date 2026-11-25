@@ -8,19 +8,24 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/BlackIQ/Bibliotheca/internal/database"
-	"github.com/BlackIQ/Bibliotheca/internal/models"
 	"github.com/BlackIQ/Bibliotheca/internal/schemas"
+	"github.com/BlackIQ/Bibliotheca/internal/services"
 )
 
-func AllPublishers(ctx *gin.Context) {
-	var publishers []models.Publisher
+type PublisherHandler struct {
+	Service *services.PublisherService
+}
 
-	db := database.GetDB()
+func NewPublisherHandler(service *services.PublisherService) *PublisherHandler {
+	return &PublisherHandler{
+		Service: service,
+	}
+}
 
-	result := db.Find(&publishers)
+func (h *PublisherHandler) All(ctx *gin.Context) {
+	publishers, err := h.Service.GetAll()
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -28,14 +33,11 @@ func AllPublishers(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(
-		http.StatusOK,
-		publishers,
-	)
+	ctx.JSON(http.StatusOK, publishers)
 }
 
-func OnePublisher(ctx *gin.Context) {
-	publisherId, err := uuid.Parse(ctx.Param("id"))
+func (h *PublisherHandler) One(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -45,13 +47,9 @@ func OnePublisher(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	publisher, err := h.Service.GetByID(id)
 
-	var publisher models.Publisher
-
-	result := db.Where("id = ?", publisherId).First(&publisher)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Publisher not found"},
@@ -59,7 +57,7 @@ func OnePublisher(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -73,7 +71,7 @@ func OnePublisher(ctx *gin.Context) {
 	)
 }
 
-func CreatePublisher(ctx *gin.Context) {
+func (h *PublisherHandler) Create(ctx *gin.Context) {
 	var publisherData schemas.CreatePublisherRequest
 
 	if err := ctx.ShouldBindBodyWithJSON(&publisherData); err != nil {
@@ -84,17 +82,9 @@ func CreatePublisher(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	newPublisher, err := h.Service.Create(&publisherData)
 
-	newPublisher := models.Publisher{
-		ID:        uuid.New(),
-		Name:      publisherData.Name,
-		CountryID: publisherData.CountryID,
-	}
-
-	result := db.Create(&newPublisher)
-
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -108,8 +98,8 @@ func CreatePublisher(ctx *gin.Context) {
 	)
 }
 
-func UpdatePublisher(ctx *gin.Context) {
-	publisherId, err := uuid.Parse(ctx.Param("id"))
+func (h *PublisherHandler) Update(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -129,13 +119,9 @@ func UpdatePublisher(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	updatedPublisher, err := h.Service.Update(id, &publisherData)
 
-	var publisher models.Publisher
-
-	result := db.Where("id = ?", publisherId).First(&publisher)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Publisher not found"},
@@ -143,26 +129,7 @@ func UpdatePublisher(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
-		ctx.AbortWithStatusJSON(
-			http.StatusInternalServerError,
-			gin.H{"message": "Database error"},
-		)
-		return
-	}
-
-	updates := map[string]any{}
-
-	if publisherData.Name != nil {
-		updates["Name"] = publisherData.Name
-	}
-	if publisherData.CountryID != nil {
-		updates["CountryID"] = publisherData.CountryID
-	}
-
-	result = db.Model(&publisher).Updates(updates)
-
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -172,12 +139,12 @@ func UpdatePublisher(ctx *gin.Context) {
 
 	ctx.JSON(
 		http.StatusOK,
-		publisher,
+		updatedPublisher,
 	)
 }
 
-func DeletePublisher(ctx *gin.Context) {
-	publisherId, err := uuid.Parse(ctx.Param("id"))
+func (h *PublisherHandler) Delete(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -187,13 +154,9 @@ func DeletePublisher(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	err = h.Service.Delete(id)
 
-	var publisher models.Publisher
-
-	result := db.Where("id = ?", publisherId).First(&publisher)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Publisher not found"},
@@ -201,20 +164,10 @@ func DeletePublisher(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
-		)
-		return
-	}
-
-	result = db.Delete(&publisher)
-
-	if result.RowsAffected == 0 {
-		ctx.AbortWithStatusJSON(
-			http.StatusNotFound,
-			gin.H{"message": "Publisher not found"},
 		)
 		return
 	}
