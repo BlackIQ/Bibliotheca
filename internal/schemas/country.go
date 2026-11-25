@@ -1,8 +1,8 @@
 package schemas
 
 type CreateCountryRequest struct {
-	Name    string `json:"name" binding:"required"`
-	IsoCode string `json:"isoCode" binding:"required"`
+	Name    string `binding:"required" json:"name"`
+	IsoCode string `binding:"required" json:"isoCode"`
 }
 
 type UpdateCountryRequest struct {
