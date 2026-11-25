@@ -8,19 +8,24 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/BlackIQ/Bibliotheca/internal/database"
-	"github.com/BlackIQ/Bibliotheca/internal/models"
 	"github.com/BlackIQ/Bibliotheca/internal/schemas"
+	"github.com/BlackIQ/Bibliotheca/internal/services"
 )
 
-func AllCountries(ctx *gin.Context) {
-	var countries []models.Country
+type CountryHandler struct {
+	Service *services.CountryService
+}
 
-	db := database.GetDB()
+func NewCountryHandler(service *services.CountryService) *CountryHandler {
+	return &CountryHandler{
+		Service: service,
+	}
+}
 
-	result := db.Find(&countries)
+func (h *CountryHandler) All(ctx *gin.Context) {
+	countries, err := h.Service.GetAll()
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -28,14 +33,11 @@ func AllCountries(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(
-		http.StatusOK,
-		countries,
-	)
+	ctx.JSON(http.StatusOK, countries)
 }
 
-func OneCountry(ctx *gin.Context) {
-	countryId, err := uuid.Parse(ctx.Param("id"))
+func (h *CountryHandler) One(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -45,13 +47,9 @@ func OneCountry(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	county, err := h.Service.GetByID(id)
 
-	var country models.Country
-
-	result := db.Where("id = ?", countryId).First(&country)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Country not found"},
@@ -59,7 +57,7 @@ func OneCountry(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -69,11 +67,11 @@ func OneCountry(ctx *gin.Context) {
 
 	ctx.JSON(
 		http.StatusOK,
-		country,
+		county,
 	)
 }
 
-func CreateCountry(ctx *gin.Context) {
+func (h *CountryHandler) Create(ctx *gin.Context) {
 	var countryData schemas.CreateCountryRequest
 
 	if err := ctx.ShouldBindBodyWithJSON(&countryData); err != nil {
@@ -84,17 +82,9 @@ func CreateCountry(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	newCountry, err := h.Service.Create(&countryData)
 
-	newCountry := models.Country{
-		ID:      uuid.New(),
-		Name:    countryData.Name,
-		IsoCode: countryData.IsoCode,
-	}
-
-	result := db.Create(&newCountry)
-
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -108,8 +98,8 @@ func CreateCountry(ctx *gin.Context) {
 	)
 }
 
-func UpdateCountry(ctx *gin.Context) {
-	countryId, err := uuid.Parse(ctx.Param("id"))
+func (h *CountryHandler) Update(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -129,13 +119,9 @@ func UpdateCountry(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	updatedCountry, err := h.Service.Update(id, &countryData)
 
-	var country models.Country
-
-	result := db.Where("id = ?", countryId).First(&country)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Country not found"},
@@ -143,26 +129,7 @@ func UpdateCountry(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
-		ctx.AbortWithStatusJSON(
-			http.StatusInternalServerError,
-			gin.H{"message": "Database error"},
-		)
-		return
-	}
-
-	updates := map[string]any{}
-
-	if countryData.Name != nil {
-		updates["Name"] = countryData.Name
-	}
-	if countryData.IsoCode != nil {
-		updates["IsoCode"] = countryData.IsoCode
-	}
-
-	result = db.Model(&country).Updates(updates)
-
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
@@ -172,12 +139,12 @@ func UpdateCountry(ctx *gin.Context) {
 
 	ctx.JSON(
 		http.StatusOK,
-		country,
+		updatedCountry,
 	)
 }
 
-func DeleteCountry(ctx *gin.Context) {
-	countryId, err := uuid.Parse(ctx.Param("id"))
+func (h *CountryHandler) Delete(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
@@ -187,13 +154,9 @@ func DeleteCountry(ctx *gin.Context) {
 		return
 	}
 
-	db := database.GetDB()
+	err = h.Service.Delete(id)
 
-	var country models.Country
-
-	result := db.Where("id = ?", countryId).First(&country)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
 			gin.H{"message": "Country not found"},
@@ -201,20 +164,10 @@ func DeleteCountry(ctx *gin.Context) {
 		return
 	}
 
-	if result.Error != nil {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
 			http.StatusInternalServerError,
 			gin.H{"message": "Database error"},
-		)
-		return
-	}
-
-	result = db.Delete(&country)
-
-	if result.RowsAffected == 0 {
-		ctx.AbortWithStatusJSON(
-			http.StatusNotFound,
-			gin.H{"message": "Country not found"},
 		)
 		return
 	}
