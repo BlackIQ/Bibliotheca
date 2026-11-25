@@ -36,7 +36,7 @@ func SetupRouter() *gin.Engine {
 	// API-Books //
 	bookGroup := apiGroup.Group("/books") // Base path: /api/books
 	bookGroup.Use(middlewares.AuthMiddleware())
-	bookGroup.GET("", handler.AllAuthers)        // GET        /api/books
+	bookGroup.GET("", handler.AllBooks)          // GET        /api/books
 	bookGroup.GET("/:id", handler.OneBook)       // GET        /api/books/:id
 	bookGroup.POST("", handler.CreateBook)       // POST       /api/books
 	bookGroup.PATCH("/:id", handler.UpdateBook)  // PATCH      /api/books/:id
@@ -54,16 +54,16 @@ func SetupRouter() *gin.Engine {
 	//  API-Translators //
 	translatorGroup := apiGroup.Group("/translators") // Base path  /api/translators
 	translatorGroup.Use(middlewares.AuthMiddleware())
-	translatorGroup.GET("", handler.AllAuthers)              // GET        /api/translators
+	translatorGroup.GET("", handler.AllTranslators)          // GET        /api/translators
 	translatorGroup.GET("/:id", handler.OneTranslator)       // GET        /api/translators/:id
 	translatorGroup.POST("", handler.CreateTranslator)       // POST       /api/translators
 	translatorGroup.PATCH("/:id", handler.UpdateTranslator)  // PATCH      /api/translators/:id
-	translatorGroup.DELETE("/:id", handler.UpdateTranslator) // DELETE     /api/translators/:id
+	translatorGroup.DELETE("/:id", handler.DeleteTranslator) // DELETE     /api/translators/:id
 
 	//  API-Publishers //
 	publisherGroup := apiGroup.Group("/publishers") // Base path  /api/publishers
 	publisherGroup.Use(middlewares.AuthMiddleware())
-	publisherGroup.GET("", handler.AllAuthers)             // GET        /api/publishers
+	publisherGroup.GET("", handler.AllPublishers)          // GET        /api/publishers
 	publisherGroup.GET("/:id", handler.OnePublisher)       // GET        /api/publishers/:id
 	publisherGroup.POST("", handler.CreatePublisher)       // POST       /api/publishers
 	publisherGroup.PATCH("/:id", handler.UpdatePublisher)  // PATCH      /api/publishers/:id
