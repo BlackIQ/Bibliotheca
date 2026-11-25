@@ -13,7 +13,7 @@ import (
 	"github.com/BlackIQ/Bibliotheca/internal/schemas"
 )
 
-func ListCountries(ctx *gin.Context) {
+func AllCountries(ctx *gin.Context) {
 	var countries []models.Country
 
 	db := database.GetDB()
@@ -214,7 +214,7 @@ func DeleteCountry(ctx *gin.Context) {
 	if result.RowsAffected == 0 {
 		ctx.AbortWithStatusJSON(
 			http.StatusNotFound,
-			gin.H{"message": "Chat not found"},
+			gin.H{"message": "Country not found"},
 		)
 		return
 	}
