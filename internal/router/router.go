@@ -32,9 +32,14 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 	// authGroup.POST("/signin", handler.Signin) // POST       /api/auth/signin
 
 	// API Users //
+	userRepository := repositories.NewUserRepository(db)
+	userService := services.NewUserService(userRepository)
+	userHandler := handlers.NewUserHandler(userService)
+
 	userGroup := apiGroup.Group("/users") // Base path  /api/users
 	userGroup.Use(middlewares.AuthMiddleware())
-	// userGroup.GET("/me", handler.Me) // GET        /api/users/me
+
+	userGroup.GET("/me", userHandler.Me) // GET        /api/users/me
 
 	// API Books //
 	bookGroup := apiGroup.Group("/books") // Base path: /api/books
