@@ -4,24 +4,36 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+
+	"github.com/BlackIQ/Bibliotheca/internal/services"
 )
 
-func AllBooks(ctx *gin.Context) {
+type BookHandler struct {
+	Service *services.BookService
+}
+
+func NewBookHandler(service *services.BookService) *BookHandler {
+	return &BookHandler{
+		Service: service,
+	}
+}
+
+func (h *BookHandler) AllBooks(ctx *gin.Context) {
 	ctx.Status(http.StatusOK)
 }
 
-func OneBook(ctx *gin.Context) {
+func (h *BookHandler) OneBook(ctx *gin.Context) {
 	ctx.Status(http.StatusOK)
 }
 
-func CreateBook(ctx *gin.Context) {
+func (h *BookHandler) CreateBook(ctx *gin.Context) {
 	ctx.Status(http.StatusOK)
 }
 
-func UpdateBook(ctx *gin.Context) {
+func (h *BookHandler) UpdateBook(ctx *gin.Context) {
 	ctx.Status(http.StatusOK)
 }
 
-func DeleteBook(ctx *gin.Context) {
+func (h *BookHandler) DeleteBook(ctx *gin.Context) {
 	ctx.Status(http.StatusOK)
 }
