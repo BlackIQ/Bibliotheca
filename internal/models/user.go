@@ -8,11 +8,11 @@ import (
 )
 
 type User struct {
-	ID           uuid.UUID      `gorm:"column:id; type:uuid; primaryKey"`
-	Name         string         `gorm:"column:name; not null"`
-	Email        string         `gorm:"column:email; not null"`
-	PasswordHash string         `gorm:"column:password_hash; not null"`
-	CreatedAt    time.Time      `gorm:"column:created_at"`
-	UpdatedAt    time.Time      `gorm:"column:updated_at"`
-	DeletedAt    gorm.DeletedAt `gorm:"column:deleted_at; index"`
+	ID           uuid.UUID      `gorm:"column:id; type:uuid; primaryKey" json:"id"`
+	Name         string         `gorm:"column:name; not null" json:"name"`
+	Email        string         `gorm:"column:email; not null" json:"email"`
+	PasswordHash string         `gorm:"column:password_hash; not null" json:"-"`
+	CreatedAt    time.Time      `gorm:"column:created_at" json:"createdAt"`
+	UpdatedAt    time.Time      `gorm:"column:updated_at" json:"updatedAt"`
+	DeletedAt    gorm.DeletedAt `gorm:"column:deleted_at; index" json:"-"`
 }
