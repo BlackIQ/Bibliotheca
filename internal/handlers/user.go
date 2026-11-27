@@ -4,8 +4,8 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 
-	"github.com/BlackIQ/Bibliotheca/internal/models"
 	"github.com/BlackIQ/Bibliotheca/internal/services"
 )
 
@@ -19,8 +19,8 @@ func NewUserHandler(service *services.UserService) *UserHandler {
 	}
 }
 
-func (h *UserHandler) Profile(ctx *gin.Context) {
-	userValue, exists := ctx.Get("user")
+func (h *UserHandler) Me(ctx *gin.Context) {
+	ctxUserID, exists := ctx.Get("userID")
 
 	if !exists {
 		ctx.AbortWithStatusJSON(
@@ -30,17 +30,17 @@ func (h *UserHandler) Profile(ctx *gin.Context) {
 		return
 	}
 
-	dbUser, ok := userValue.(*models.User)
+	userID, err := uuid.Parse(ctxUserID.(string))
 
-	if !ok {
+	if err != nil {
 		ctx.AbortWithStatusJSON(
-			http.StatusInternalServerError,
-			gin.H{"message": "Invalid user context"},
+			http.StatusBadRequest,
+			gin.H{"message": "Invalid ID"},
 		)
 		return
 	}
 
-	user, err := h.Service.GetByID(dbUser.ID)
+	user, err := h.Service.GetByID(userID)
 
 	if err != nil {
 		ctx.AbortWithStatusJSON(
