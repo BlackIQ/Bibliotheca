@@ -6,10 +6,20 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/BlackIQ/Bibliotheca/internal/models"
-	"github.com/BlackIQ/Bibliotheca/internal/schemas"
+	"github.com/BlackIQ/Bibliotheca/internal/services"
 )
 
-func Me(ctx *gin.Context) {
+type UserHandler struct {
+	Service *services.UserService
+}
+
+func NewUserHandler(service *services.UserService) *UserHandler {
+	return &UserHandler{
+		Service: service,
+	}
+}
+
+func (h *UserHandler) Profile(ctx *gin.Context) {
 	userValue, exists := ctx.Get("user")
 
 	if !exists {
@@ -20,7 +30,7 @@ func Me(ctx *gin.Context) {
 		return
 	}
 
-	user, ok := userValue.(*models.User)
+	dbUser, ok := userValue.(*models.User)
 
 	if !ok {
 		ctx.AbortWithStatusJSON(
@@ -30,16 +40,18 @@ func Me(ctx *gin.Context) {
 		return
 	}
 
-	response := schemas.UserProfile{
-		ID:        user.ID,
-		Name:      user.Name,
-		Email:     user.Email,
-		CreatedAt: user.CreatedAt,
-		UpdatedAt: user.UpdatedAt,
+	user, err := h.Service.GetByID(dbUser.ID)
+
+	if err != nil {
+		ctx.AbortWithStatusJSON(
+			http.StatusUnauthorized,
+			gin.H{"message": "Unauthorized"},
+		)
+		return
 	}
 
 	ctx.JSON(
 		http.StatusOK,
-		response,
+		user,
 	)
 }
