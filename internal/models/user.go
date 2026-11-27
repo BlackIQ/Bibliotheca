@@ -10,7 +10,7 @@ import (
 type User struct {
 	ID           uuid.UUID      `gorm:"column:id; type:uuid; primaryKey" json:"id"`
 	Name         string         `gorm:"column:name; not null" json:"name"`
-	Email        string         `gorm:"column:email; not null uniqueIndex" json:"email"`
+	Email        string         `gorm:"column:email; not null; uniqueIndex" json:"email"`
 	PasswordHash string         `gorm:"column:password_hash; not null" json:"-"`
 	CreatedAt    time.Time      `gorm:"column:created_at" json:"createdAt"`
 	UpdatedAt    time.Time      `gorm:"column:updated_at" json:"updatedAt"`
