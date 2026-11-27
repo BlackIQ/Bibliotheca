@@ -30,12 +30,12 @@ func (h *UserHandler) Me(ctx *gin.Context) {
 		return
 	}
 
-	userID, err := uuid.Parse(ctxUserID.(string))
+	userID, ok := ctxUserID.(uuid.UUID)
 
-	if err != nil {
+	if !ok {
 		ctx.AbortWithStatusJSON(
-			http.StatusBadRequest,
-			gin.H{"message": "Invalid ID"},
+			http.StatusUnauthorized,
+			gin.H{"message": "Unauthorized"},
 		)
 		return
 	}

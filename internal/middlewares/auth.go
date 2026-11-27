@@ -66,7 +66,7 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		ctx.Set("userID", &user.ID)
+		ctx.Set("userID", user.ID)
 		ctx.Set("user", &user)
 
 		ctx.Next()
