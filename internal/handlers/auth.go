@@ -89,7 +89,7 @@ func Signup(ctx *gin.Context) {
 	}
 
 	ctx.JSON(
-		http.StatusOK,
+		http.StatusCreated,
 		response,
 	)
 
